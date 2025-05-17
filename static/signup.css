@@ -1,0 +1,305 @@
+/* Container styling - Update these styles */
+.signup-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 1;
+    overflow-y: auto; /* Enable vertical scrolling */
+}
+
+/* Add this to your CSS to ensure the body allows scrolling */
+body {
+    overflow-y: auto !important; /* Force scrolling to be enabled */
+    min-height: 100vh;
+    position: relative;
+}
+
+/* Update background to stay fixed while scrolling */
+.background {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    top: 0;
+    left: 0;
+    z-index: -2;
+}
+
+.signup-box {
+    max-width: 480px;
+    width: 100%;
+    animation: signupFadeIn 0.8s ease-out;
+    background: rgba(255, 255, 255, 0.75); /* Reduced opacity from 0.95 to 0.75 */
+    backdrop-filter: blur(10px); /* Reduced blur from 20px to 10px for more transparency */
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    padding: 35px;
+    border-radius: 16px;
+    position: relative;
+}
+
+/* Signup-specific animations */
+@keyframes signupFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.signup-box .login-header {
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.signup-box .login-header h1 {
+    background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    margin-bottom: 15px;
+    animation: signupGradient 8s ease infinite;
+}
+
+@keyframes signupGradient {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.signup-box .form-group {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 25px;
+    animation: signupFieldFade 0.5s ease-out backwards;
+}
+
+.signup-box .form-group:nth-child(1) { animation-delay: 0.2s; }
+.signup-box .form-group:nth-child(2) { animation-delay: 0.3s; }
+.signup-box .form-group:nth-child(3) { animation-delay: 0.4s; }
+.signup-box .form-group:nth-child(4) { animation-delay: 0.5s; }
+
+@keyframes signupFieldFade {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.signup-box .form-group input {
+    width: 100%;
+    padding: 16px 18px;
+    border: 2px solid rgba(102, 126, 234, 0.1);
+    border-radius: 12px;
+    font-size: 16px;
+    background: rgba(255, 255, 255, 0.9);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.signup-box .form-group input:focus {
+    background: rgba(255, 255, 255, 1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+    border-color: #667eea;
+}
+
+.signup-button {
+    width: 100%;
+    margin-top: 15px;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 18px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: none;
+    animation: signupButtonPulse 2s infinite;
+}
+
+@keyframes signupButtonPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+
+.signup-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(102, 126, 234, 0.4);
+    animation: none;
+}
+
+/* Add these new styles to your existing CSS */
+.signup-box.full-width {
+    max-width: 900px;
+    width: 90%;
+}
+
+.form-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    margin-bottom: 20px;
+}
+
+.form-column {
+    flex: 1;
+    min-width: 300px;
+}
+
+.form-column h3 {
+    margin-bottom: 20px;
+    color: #1a2a6c;
+    font-size: 20px;
+    font-weight: 600;
+    padding-bottom: 10px;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.2);
+}
+
+input[type="file"] {
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px dashed rgba(102, 126, 234, 0.3);
+}
+
+input[type="file"]:hover {
+    border-color: rgba(102, 126, 234, 0.6);
+    background: rgba(102, 126, 234, 0.05);
+}
+
+/* Responsive adjustments for the new layout */
+@media (max-width: 768px) {
+    .form-column {
+        flex: 100%;
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+    .signup-container {
+        padding: 15px;
+    }
+    
+    .signup-box {
+        padding: 25px 20px;
+    }
+    
+    .signup-box .login-header h1 {
+        font-size: 28px;
+    }
+    
+    .signup-box .form-group input {
+        padding: 14px 16px;
+        font-size: 15px;
+    }
+}
+
+/* Loader Styles - Add or update these styles */
+#loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    transition: opacity 0.5s ease-out;
+}
+
+.loader-container {
+    --uib-size: 40px;
+    --uib-color: #667eea;
+    --uib-speed: 1.5s;
+    --dot-size: calc(var(--uib-size) * 0.17);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    height: var(--uib-size);
+    width: var(--uib-size);
+    animation: smoothRotate calc(var(--uib-speed) * 1.8) linear infinite;
+}
+
+.dot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    height: 100%;
+    width: 100%;
+    animation: rotate var(--uib-speed) ease-in-out infinite;
+}
+
+.dot::before {
+    content: '';
+    height: var(--dot-size);
+    width: var(--dot-size);
+    border-radius: 50%;
+    background-color: var(--uib-color);
+    transition: background-color 0.3s ease;
+}
+
+.dot:nth-child(2),
+.dot:nth-child(2)::before {
+    animation-delay: calc(var(--uib-speed) * -0.835 * 0.5);
+}
+
+.dot:nth-child(3),
+.dot:nth-child(3)::before {
+    animation-delay: calc(var(--uib-speed) * -0.668 * 0.5);
+}
+
+.dot:nth-child(4),
+.dot:nth-child(4)::before {
+    animation-delay: calc(var(--uib-speed) * -0.501 * 0.5);
+}
+
+.dot:nth-child(5),
+.dot:nth-child(5)::before {
+    animation-delay: calc(var(--uib-speed) * -0.334 * 0.5);
+}
+
+.dot:nth-child(6),
+.dot:nth-child(6)::before {
+    animation-delay: calc(var(--uib-speed) * -0.167 * 0.5);
+}
+
+@keyframes rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    65%,
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes smoothRotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}

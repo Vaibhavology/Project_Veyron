@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Sign Up | Project Veyron</title>
+    <link rel="stylesheet" href="/static/signup.css">
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+        // Update the JavaScript in signup.html
+        window.addEventListener('load', function () {
+            // Fade out the loader
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+
+            // Remove it from the DOM after the transition
+            setTimeout(function () {
+                loader.style.display = 'none';
+            }, 500);
+        });
+    </script>
+</head>
+
+<body>
+    <!-- Background Animation -->
+    <div id="loader">
+        <div class="loader-container">
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+            <div class="dot"></div>
+        </div>
+    </div>
+    <div class="background">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="signup-container">
+        <div class="signup-box full-width">
+            <div class="login-header">
+                <h1>Create Account</h1>
+                <p>Join Project Veyron to manage your vehicle</p>
+            </div>
+            <form method="POST" class="signup-form" enctype="multipart/form-data">
+                <div class="form-columns">
+                    <div class="form-column">
+                        <h3>Personal Information</h3>
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" placeholder="Choose a username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" placeholder="Create a strong password"
+                                required>
+                        </div>
+                    </div>
+
+                    <div class="form-column">
+                        <h3>Vehicle Information</h3>
+                        <div class="form-group">
+                            <label for="car_name">Car Name/Model</label>
+                            <input type="text" id="car_name" name="car_name" placeholder="Enter your car model"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label for="number_plate">Number Plate</label>
+                            <input type="text" id="number_plate" name="number_plate"
+                                placeholder="Enter your vehicle's number plate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="v_id">Engine Number</label>
+                            <input type="text" id="v_id" name="v_id" placeholder="Enter your vehicle's engine number"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicle_photo">Vehicle Photo</label>
+                            <input type="file" id="vehicle_photo" name="vehicle_photo" accept="image/*" required>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-button signup-button">Create Account</button>
+                <div class="signup-link">
+                    Already have an account? <a href="/login">Sign in</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+<script>
+    window.addEventListener('load', function () {
+        document.getElementById('loader').style.display = 'none';
+    });
+</script>
+
+</html>

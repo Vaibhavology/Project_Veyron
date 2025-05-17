@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Project Veyron</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body,
+        html {
+            height: 100%;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Main container to improve layout */
+        .page-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 1;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .intro {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 0.8s ease 2.2s forwards;
+        }
+
+        .logo-container {
+            animation: fadeInScale 1s ease forwards;
+            opacity: 0;
+            transform: scale(0.8);
+            margin-bottom: 20px;
+        }
+
+        .logo-container img {
+            width: 120px;
+            height: auto;
+        }
+
+        @keyframes fadeInScale {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .intro-text-container {
+            width: 473px;
+            margin: 0 auto;
+            overflow: hidden;
+            display: inline-flex;
+            animation: open 1.2s ease forwards;
+        }
+
+        .intro-text {
+            font-size: 2em;
+            font-weight: 600;
+            color: black;
+            white-space: nowrap;
+        }
+
+        @keyframes open {
+            from {
+                width: 0;
+            }
+
+            to {
+                width: 473px;
+            }
+        }
+
+        .wipe {
+            animation: wipe 0.8s ease forwards;
+        }
+
+        @keyframes wipe {
+            to {
+                width: 0;
+            }
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+
+        .fade-logo {
+            animation: fadeOutLogo 0.5s ease forwards;
+        }
+
+        @keyframes fadeOutLogo {
+            to {
+                opacity: 0;
+                transform: scale(1.5);
+            }
+        }
+
+        .main-content {
+            opacity: 0;
+            display: none;
+            min-height: 100vh;
+            color: white;
+            text-align: center;
+            padding: 3rem 1rem;
+            animation: fadeIn 1s ease forwards;
+            position: relative;
+            z-index: 1;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .main-content h1 {
+            font-size: 3em;
+            margin-bottom: 1rem;
+            background: linear-gradient(45deg, #fff, #f0f0f0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-content p {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Fix for feature cards layout */
+        .features>div {
+            width: 100%;
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* BLE Code Form Styling */
+        .ble-form-container {
+            max-width: 500px;
+            margin: 2rem auto;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .ble-form-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .ble-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .ble-form label {
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+            font-weight: 500;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            align-self: flex-start;
+        }
+
+        .ble-form input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 1.5rem;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .ble-form input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3), inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .ble-form input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .ble-form button {
+            padding: 12px 24px;
+            background: linear-gradient(45deg, #fdbb2d, #b21f1f);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .ble-form button:hover {
+            background: linear-gradient(45deg, #b21f1f, #fdbb2d);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .ble-form button:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .message {
+            margin-top: 1.5rem;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            font-size: 1rem;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            animation: messageAppear 0.5s ease forwards;
+        }
+
+        @keyframes messageAppear {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loader Styles */
+        .form-loader {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            z-index: 10;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+
+        .form-loader.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .page-container {
+                padding: 0 15px;
+            }
+
+            .main-content h1 {
+                font-size: 2.5em;
+            }
+
+            .features {
+                grid-template-columns: 1fr;
+            }
+
+            .intro-text-container {
+                width: 90%;
+                max-width: 473px;
+            }
+
+            @keyframes open {
+                from {
+                    width: 0;
+                }
+
+                to {
+                    width: 90%;
+                }
+            }
+
+            .intro-text {
+                font-size: 1.5em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-container {
+                padding: 0 10px;
+            }
+
+            .main-content h1 {
+                font-size: 2em;
+            }
+
+            .main-content p {
+                font-size: 1rem;
+            }
+
+            .ble-form-container {
+                padding: 1.5rem;
+            }
+
+            .ble-form label {
+                font-size: 1rem;
+            }
+
+            .ble-form button {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Vehicle image styling */
+        .vehicle-image img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .vehicle-info p {
+            margin-bottom: 0.5rem;
+            text-align: left;
+        }
+
+        /* Custom Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(45deg, #2de1fd, #000000);
+            border-radius: 10px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(45deg, #b21f1f, #fdbb2d);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="background">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div class="intro" id="intro">
+        <div class="logo-container" id="logoContainer">
+            <img src="static/Screenshot 2025-05-11 114731.png" alt="Project Veyron Logo">
+        </div>
+        <div class="intro-text-container" id="textContainer">
+            <div class="intro-text">Welcome to Project Veyron</div>
+        </div>
+    </div>
+
+    <div class="page-container">
+        <div class="main-content" id="mainContent">
+            <h1>Project Veyron</h1>
+            <p>Revolutionizing vehicle management and monitoring with cutting-edge technology</p>
+
+            <div class="features">
+                {% if user_data %}
+                <div class="feature-card vehicle-details">
+                    <h3>Vehicle Details</h3>
+                    {% if user_data.photo_filename %}
+                    <div class="vehicle-image">
+                        <img src="/static/vehicle_photos/{{ user_data.photo_filename }}"
+                            alt="{{ user_data.car_name }}">
+                    </div>
+                    {% endif %}
+                    <div class="vehicle-info">
+                        <p><strong>Car Model:</strong> {{ user_data.car_name }}</p>
+                        <p><strong>Number Plate:</strong> {{ user_data.number_plate }}</p>
+                        <p><strong>Engine Number:</strong> {{ user_data.engine_number }}</p>
+                        <p><strong>Owner:</strong> {{ user_data.username }}</p>
+                    </div>
+                </div>
+                {% else %}
+                <div class="feature-card">
+                    <h3>Smart Diagnostics</h3>
+                    <p>Automatic issue detection and diagnostic reports to keep your vehicle in optimal condition.</p>
+                </div>
+                {% endif %}
+
+                <div class="feature-card">
+                    <h3>Secure Access</h3>
+                    <p>Advanced security features to ensure your vehicle data remains protected and private.</p>
+                </div>
+            </div>
+
+            <div class="ble-form-container">
+                <div class="detection-controls">
+                    <button id="startDetection" class="control-btn">Start Drowsiness Detection</button>
+                    <div id="detectionLoader" class="loader" style="display: none;"></div>
+                    <div id="detectionStatus" class="status-message"></div>
+                    <div id="analysisResults" class="analysis-container" style="display: none;">
+                        <h3>Analysis Results</h3>
+                        <div class="analysis-content">
+                            <pre id="analysisText"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <script>
+                    let detectionActive = false;
+                    let statusCheckInterval;
+
+                    // Add event listener to the start button
+                    document.getElementById('startDetection').addEventListener('click', function (e) {
+                        e.preventDefault();
+                        startDetection();
+                    });
+
+                    function startDetection() {
+                        fetch('/start_detection', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            }
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.status === 'success') {
+                                    detectionActive = true;
+                                    document.getElementById('startDetection').style.display = 'none';
+                                    document.getElementById('detectionLoader').style.display = 'block';
+                                    document.getElementById('detectionStatus').textContent = 'Detection in progress... Press "q" to stop';
+                                    document.getElementById('detectionStatus').className = 'status-message loading';
+                                    document.getElementById('analysisResults').style.display = 'none';
+
+                                    // Start polling for detection status
+                                    statusCheckInterval = setInterval(checkDetectionStatus, 2000);
+                                } else {
+                                    document.getElementById('detectionStatus').textContent = data.message || 'Error starting detection';
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                document.getElementById('detectionStatus').textContent = 'Error starting detection';
+                            });
+                    }
+
+                    function checkDetectionStatus() {
+                        fetch('/check_detection_status')
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.status === 'complete') {
+                                    clearInterval(statusCheckInterval);
+                                    detectionActive = false;
+                                    document.getElementById('startDetection').style.display = 'inline-block';
+                                    document.getElementById('detectionLoader').style.display = 'none';
+                                    document.getElementById('detectionStatus').className = 'status-message';
+                                    document.getElementById('detectionStatus').textContent = 'Detection completed';
+
+                                    if (data.analysis) {
+                                        document.getElementById('analysisResults').style.display = 'block';
+                                        document.getElementById('analysisText').textContent = data.analysis;
+                                    } else {
+                                        document.getElementById('analysisResults').style.display = 'block';
+                                        document.getElementById('analysisText').textContent = "No analysis available."; //display no analysis
+                                    }
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error checking status:', error);
+                            });
+                    }
+                </script>
+
+                <style>
+                    .detection-controls {
+                        margin: 2rem auto;
+                        text-align: center;
+                    }
+
+                    .control-btn {
+                        padding: 12px 24px;
+                        font-size: 1.1em;
+                        margin: 0 10px;
+                        border-radius: 8px;
+                        border: none;
+                        cursor: pointer;
+                        transition: all 0.3s ease;
+                    }
+
+                    #startDetection {
+                        background-color: #4CAF50;
+                        color: white;
+                    }
+
+                    .control-btn:hover {
+                        transform: translateY(-2px);
+                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+                    }
+
+                    .status-message {
+                        margin: 1rem auto;
+                        padding: 10px;
+                        border-radius: 5px;
+                        font-size: 1.1em;
+                    }
+
+                    #analysisResults {
+                        margin: 2rem auto;
+                        padding: 20px;
+                        background: rgba(255, 255, 255, 0.1);
+                        border-radius: 10px;
+                        backdrop-filter: blur(10px);
+                    }
+
+                    .status-message.loading {
+                        position: relative;
+                        padding-right: 30px;
+                    }
+
+                    .status-message.loading::after {
+                        content: '';
+                        position: absolute;
+                        right: 10px;
+                        top: 50%;
+                        width: 20px;
+                        height: 20px;
+                        margin-top: -10px;
+                        border: 2px solid #ffffff;
+                        border-top-color: transparent;
+                        border-radius: 50%;
+                        animation: spin 1s linear infinite;
+                    }
+
+                    @keyframes spin {
+                        to {
+                            transform: rotate(360deg);
+                        }
+                    }
+                </style>
+            </form>
+            {% if detection_message %}
+            <div class="message">{{ detection_message }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Intro animation
+        const intro = document.getElementById('intro');
+        const mainContent = document.getElementById('mainContent');
+        const textContainer = document.getElementById('textContainer');
+        const logoContainer = document.getElementById('logoContainer');
+
+        setTimeout(() => {
+            textContainer.classList.add("wipe");
+            logoContainer.classList.add("fade-logo"); // Add fade-out animation to logo at the same time
+        }, 1800); // Start wipe and logo fade at the same time
+
+        setTimeout(() => {
+            intro.style.display = 'none';
+            mainContent.style.display = 'block';
+        }, 3000); // Show main content after intro fades
+
+        // BLE Code form submission with AJAX
+        document.getElementById('bleCodeForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const bleCodeLoader = document.getElementById('bleCodeLoader');
+            const bleCodeMessage = document.getElementById('bleCodeMessage');
+            const blecode = document.getElementById('blecode').value;
+
+            // Show loader
+            bleCodeLoader.classList.add('active');
+            bleCodeMessage.style.display = 'none';
+
+            // Create form data
+            const formData = new FormData();
+            formData.append('blecode', blecode);
+
+            // Send AJAX request
+            fetch('/set_blecode', {
+                method: 'POST',
+                body: formData
+            })
+                .then(response => response.json())
+                .then(data => {
+                    // Hide loader
+                    bleCodeLoader.classList.remove('active');
+
+                    // Show message
+                    bleCodeMessage.textContent = data.message;
+                    bleCodeMessage.style.display = 'block';
+
+                    // Clear input field
+                    document.getElementById('blecode').value = '';
+                })
+                .catch(error => {
+                    // Hide loader
+                    bleCodeLoader.classList.remove('active');
+
+                    // Show error message
+                    bleCodeMessage.textContent = '❌ An error occurred. Please try again.';
+                    bleCodeMessage.style.display = 'block';
+                    console.error('Error:', error);
+                });
+        });
+    </script>
+
+</body>
+
+</html>
+
+/* Analysis Results Styling */
+.analysis-container {
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 20px;
+    max-width: 100%;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.analysis-container h3 {
+    color: #2de1fd;
+    margin-bottom: 15px;
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+.analysis-content {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+#analysisText {
+    font-family: 'Courier New', monospace;
+    color: #ffffff;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 0;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 8px;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .analysis-container {
+        padding: 15px;
+        margin-top: 15px;
+    }
+
+    .analysis-container h3 {
+        font-size: 1.2rem;
+    }
+
+    #analysisText {
+        font-size: 0.8rem;
+        padding: 8px;
+    }
+
+    .analysis-content {
+        max-height: 300px;
+    }
+}
+</style>
+<style></style>
+<div class="detection-controls">
+    margin: 2rem auto;
+    text-align: center;
+    }
+
+    .control-btn {
+        padding: 12px 24px;
+        font-size: 1.1em;
+        margin: 0 10px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    #startDetection {
+        background-color: #4CAF50;
+        color: white;
+    }
+
+    .control-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .status-message {
+        margin: 1rem auto;
+        padding: 10px;
+        border-radius: 5px;
+        font-size: 1.1em;
+    }
+
+    #analysisResults {
+        margin: 2rem auto;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        backdrop-filter: blur(10px);
+    }
+
+    .status-message.loading {
+        position: relative;
+        padding-right: 30px;
+    }
+
+    .status-message.loading::after {
+        content: '';
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        width: 20px;
+        height: 20px;
+        margin-top: -10px;
+        border: 2px solid #ffffff;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+</style>
