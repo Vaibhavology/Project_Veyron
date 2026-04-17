@@ -1,0 +1,93 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Log Files
+*.log
+app.log
+logs/
+*.txt
+
+# Database & Credentials
+.env
+.env.local
+.env.*.local
+database.ini
+credentials.json
+
+# CSV Logs
+driver_logs/
+driver_log_*.csv
+
+# Model Files (if large)
+*.dat
+*.pb
+*.h5
+*.pth
+
+# Temporary Files
+*.tmp
+*.temp
+temp/
+tmp/
+*.cache
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Coverage Reports
+.coverage
+htmlcov/
+
+# pytest
+.pytest_cache/
+
+# SQLite
+*.db
+*.sqlite3
+
+# ESP32 Build Artifacts
+build/
+.pioenvs
+.piolibdeps
+
+# IDE Project Files
+*.sublime-project
+*.sublime-workspace

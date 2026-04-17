@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drowsiness Analysis History</title>
+    {{ ANALYSIS_HISTORY_STYLES|safe }}
+</head>
+<body>
+    <div class="analysis-history">
+        <h2>Drowsiness Analysis History</h2>
+        
+        {% if analyses %}
+            {% for analysis in analyses %}
+                <div class="analysis-card">
+                    <div class="analysis-header">
+                        <h3>Analysis #{{ analysis.id }}</h3>
+                        <span class="analysis-timestamp">{{ analysis.timestamp }}</span>
+                    </div>
+                    
+                    <div class="analysis-score {{ analysis.safety_status.lower() }}">
+                        Alertness Score: {{ analysis.alertness_score }}/100
+                    </div>
+                    
+                    <div class="analysis-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Session Duration</div>
+                            <div class="stat-value">{{ analysis.session_duration }}</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Average EAR</div>
+                            <div class="stat-value">{{ analysis.average_ear }}</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Average MAR</div>
+                            <div class="stat-value">{{ analysis.average_mar }}</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Blink Count</div>
+                            <div class="stat-value">{{ analysis.blink_count }}</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Drowsy Events</div>
+                            <div class="stat-value">{{ analysis.drowsy_events }}</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-label">Sleeping Events</div>
+                            <div class="stat-value">{{ analysis.sleeping_events }}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="analysis-findings">
+                        <h4>Key Findings</h4>
+                        <ul>
+                            {% for finding in analysis.key_findings %}
+                                <li>{{ finding }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="analysis-recommendations">
+                        <h4>Recommendations</h4>
+                        <ul>
+                            {% for rec in analysis.recommendations %}
+                                <li>{{ rec }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    
+                    <div class="analysis-status">
+                        <h4>Safety Status</h4>
+                        <div class="status-badge {{ analysis.safety_status.lower() }}">
+                            {{ analysis.safety_status }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="no-analyses">
+                <h3>No Analysis History Available</h3>
+                <p>Complete a drowsiness detection session to see your analysis history.</p>
+            </div>
+        {% endif %}
+        
+        <div class="navigation">
+            <a href="/index">Back to Dashboard</a>
+        </div>
+    </div>
+</body>
+</html> 

@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard | Project Veyron</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+            font-family: 'Poppins', sans-serif;
+            background: #f0f2f5;
+        }
+
+        .admin-container {
+            padding: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-title {
+            color: #1a1a1a;
+            font-size: 2em;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            margin-bottom: 15px;
+        }
+
+        .filter-group label {
+            display: block;
+            color: #1a1a1a;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background: #f8f9fa;
+            color: #1a1a1a;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-group select option {
+            background: white;
+            color: #1a1a1a;
+            padding: 12px;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.1);
+        }
+
+        .filter-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .filter-button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .apply-button {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .apply-button:hover {
+            background: #45a049;
+            transform: translateY(-1px);
+        }
+
+        .reset-button {
+            background: #f8f9fa;
+            color: #1a1a1a;
+            border: 1px solid #e0e0e0;
+        }
+
+        .reset-button:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            min-width: 1200px;
+        }
+
+        .users-table thead {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .users-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            color: #1a1a1a;
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #e0e0e0;
+            position: sticky;
+            top: 0;
+        }
+
+        .users-table td {
+            padding: 15px;
+            border-bottom: 1px solid #e0e0e0;
+            color: #1a1a1a;
+            font-size: 0.9em;
+        }
+
+        .users-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .vehicle-photo {
+            width: 100px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .logout-button {
+            padding: 12px 30px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-size: 14px;
+        }
+
+        .logout-button:hover {
+            background: #c82333;
+            transform: translateY(-1px);
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-size: 1.1em;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin: 20px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1 class="admin-title">Admin Dashboard</h1>
+            <a href="/admin/logout" class="logout-button">Logout</a>
+        </div>
+
+        <div class="filter-section">
+            <form method="GET" action="/admin/dashboard">
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label for="location">Location</label>
+                        <select id="location" name="location">
+                            <option value="">All Locations</option>
+                            {% for loc in locations %}
+                            <option value="{{ loc }}" {% if loc == current_filters.location %}selected{% endif %}>{{ loc }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="vehicle_type">Vehicle Type</label>
+                        <select id="vehicle_type" name="vehicle_type">
+                            <option value="">All Types</option>
+                            {% for type in vehicle_types %}
+                            <option value="{{ type }}" {% if type == current_filters.vehicle_type %}selected{% endif %}>{{ type }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="min_price">Price Range</label>
+                        <select id="min_price" name="min_price">
+                            <option value="">All Prices</option>
+                            <option value="0" {% if current_filters.min_price == '0' %}selected{% endif %}>Under ₹1 Lakh</option>
+                            <option value="100000" {% if current_filters.min_price == '100000' %}selected{% endif %}>₹1 Lakh - ₹2 Lakhs</option>
+                            <option value="200000" {% if current_filters.min_price == '200000' %}selected{% endif %}>₹2 Lakhs - ₹3 Lakhs</option>
+                            <option value="300000" {% if current_filters.min_price == '300000' %}selected{% endif %}>₹3 Lakhs - ₹4 Lakhs</option>
+                            <option value="400000" {% if current_filters.min_price == '400000' %}selected{% endif %}>₹4 Lakhs - ₹5 Lakhs</option>
+                            <option value="500000" {% if current_filters.min_price == '500000' %}selected{% endif %}>Above ₹5 Lakhs</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="max_price">To Price</label>
+                        <select id="max_price" name="max_price">
+                            <option value="">All Prices</option>
+                            <option value="100000" {% if current_filters.max_price == '100000' %}selected{% endif %}>Under ₹1 Lakh</option>
+                            <option value="200000" {% if current_filters.max_price == '200000' %}selected{% endif %}>₹1 Lakh - ₹2 Lakhs</option>
+                            <option value="300000" {% if current_filters.max_price == '300000' %}selected{% endif %}>₹2 Lakhs - ₹3 Lakhs</option>
+                            <option value="400000" {% if current_filters.max_price == '400000' %}selected{% endif %}>₹3 Lakhs - ₹4 Lakhs</option>
+                            <option value="500000" {% if current_filters.max_price == '500000' %}selected{% endif %}>₹4 Lakhs - ₹5 Lakhs</option>
+                            <option value="1000000" {% if current_filters.max_price == '1000000' %}selected{% endif %}>Above ₹5 Lakhs</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="year">Year</label>
+                        <select id="year" name="year">
+                            <option value="">All Years</option>
+                            <option value="2024" {% if current_filters.year == '2024' %}selected{% endif %}>2024</option>
+                            <option value="2023" {% if current_filters.year == '2023' %}selected{% endif %}>2023</option>
+                            <option value="2022" {% if current_filters.year == '2022' %}selected{% endif %}>2022</option>
+                            <option value="2021" {% if current_filters.year == '2021' %}selected{% endif %}>2021</option>
+                            <option value="2020" {% if current_filters.year == '2020' %}selected{% endif %}>2020</option>
+                            <option value="2019" {% if current_filters.year == '2019' %}selected{% endif %}>2019</option>
+                            <option value="2018" {% if current_filters.year == '2018' %}selected{% endif %}>2018</option>
+                            <option value="2017" {% if current_filters.year == '2017' %}selected{% endif %}>2017</option>
+                            <option value="2016" {% if current_filters.year == '2016' %}selected{% endif %}>2016</option>
+                            <option value="2015" {% if current_filters.year == '2015' %}selected{% endif %}>2015</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="condition">Condition</label>
+                        <select id="condition" name="condition">
+                            <option value="">All Conditions</option>
+                            {% for cond in conditions %}
+                            <option value="{{ cond }}" {% if cond == current_filters.condition %}selected{% endif %}>{{ cond }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="filter-buttons">
+                    <button type="submit" class="filter-button apply-button">Apply Filters</button>
+                    <a href="/admin/dashboard" class="filter-button reset-button">Reset Filters</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="table-container">
+            {% if users %}
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Car Name</th>
+                        <th>Number Plate</th>
+                        <th>Type</th>
+                        <th>Price (₹)</th>
+                        <th>Location</th>
+                        <th>Color</th>
+                        <th>Year</th>
+                        <th>Mileage</th>
+                        <th>Condition</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>
+                            {% if user.4 %}
+                            <img src="/static/vehicle_photos/{{ user.4 }}" alt="Vehicle Photo" class="vehicle-photo">
+                            {% else %}
+                            No Photo
+                            {% endif %}
+                        </td>
+                        <td>{{ user.0 }}</td>
+                        <td>{{ user.1 }}</td>
+                        <td>{{ user.2 }}</td>
+                        <td>{{ user.3 }}</td>
+                        <td>{{ user.5 }}</td>
+                        <td>{{ "%.2f"|format(user.6|float) if user.6 else 'N/A' }}</td>
+                        <td>{{ user.7 }}</td>
+                        <td>{{ user.8 }}</td>
+                        <td>{{ user.9 }}</td>
+                        <td>{{ user.10 }}</td>
+                        <td>{{ user.11 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="no-data">
+                No vehicles found matching the current filters.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html> 

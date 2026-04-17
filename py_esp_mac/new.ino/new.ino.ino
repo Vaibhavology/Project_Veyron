@@ -9,65 +9,50 @@
 #include <WiFi.h>
 #include <WebServer.h>
 #include <ArduinoJson.h>
+#include <ESP_Mail_Client.h>
 
-// WiFi credentials
-const char* ssid = "Galaxy12";
-const char* password = "12345678";
+// Forward declaration of callback function
+void sendCallback(SendStatus msg);
 
-// Web server on port 80
-WebServer server(80);
-
-// LCD setup
 LiquidCrystal_I2C lcd(0x27, 16, 2);
-
-// Fingerprint setup
 HardwareSerial mySerial(2);  // RX=16, TX=17
 Adafruit_Fingerprint finger(&mySerial);
 
-// GSM setup
 #define GSM_TX 7
 #define GSM_RX 6
 #define GSM_PWR 4
 HardwareSerial gsm(1);
-String gsm_response = "";
 
-// BLE setup
 #define SERVICE_UUID           "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"
 #define CHARACTERISTIC_UUID_RX "6E400002-B5A3-F393-E0A9-E50E24DCCA9E"
 #define CHARACTERISTIC_UUID_TX "6E400003-B5A3-F393-E0A9-E50E24DCCA9E"
 
-String bleCode = "";
 BLEServer* pServer = nullptr;
 BLECharacteristic* pTxCharacteristic;
 bool deviceConnected = false;
 bool oldDeviceConnected = false;
 
-// Access control
 const int accessPin = 10;
 int failedAttempts = 3;
 bool systemLocked = false;
 unsigned long lockStartTime = 0;
 const int lockoutDuration = 30000;
 
-void handleSetBleCode() {
-  if (server.method() == HTTP_POST && server.hasArg("plain")) {
-    String body = server.arg("plain");
+const char* ssid = "Galaxy12";
+const char* password = "12345678";
+WebServer server(80);
+String bleCode = "";
+const int drowsinessLedPin = accessPin;
 
-    StaticJsonDocument<200> doc;
-    DeserializationError error = deserializeJson(doc, body);
+// Email configuration
+#define SMTP_HOST "smtp.gmail.com"
+#define SMTP_PORT 587
+#define AUTHOR_EMAIL "yeshwanth9750@gmail.com"
+#define AUTHOR_PASSWORD "ofka udxv ogls qgal"
+#define RECIPIENT_EMAIL "vaibhavsu24@gmail.com"
 
-    if (!error && doc.containsKey("blecode")) {
-      bleCode = doc["blecode"].as<String>();
-      Serial.println("✅ BLE Code Updated: " + bleCode);
-      server.send(200, "text/plain", "BLE code set");
-    } else {
-      Serial.println("❌ Invalid JSON received.");
-      server.send(400, "text/plain", "Invalid JSON");
-    }
-  } else {
-    server.send(405, "text/plain", "Method Not Allowed");
-  }
-}
+// Email sending timeout
+#define EMAIL_TIMEOUT 10000  // 10 seconds timeout
 
 class SimpleServerCallbacks : public BLEServerCallbacks {
   void onConnect(BLEServer*) { deviceConnected = true; }
@@ -76,7 +61,6 @@ class SimpleServerCallbacks : public BLEServerCallbacks {
 
 void denyAccess() {
   failedAttempts--;
-
   lcd.clear();
   lcd.setCursor(0, 0);
   lcd.print("Access denied");
@@ -113,8 +97,11 @@ class SimpleCallbacks : public BLECharacteristicCallbacks {
       lcd.print("via BLE");
       delay(3000);
       lcd.clear();
-      digitalWrite(accessPin, LOW);
-      ESP.restart();
+      lcd.setCursor(0, 0);
+      lcd.print("Welcome");
+      delay(100);
+      lcd.setCursor(0, 1);
+      lcd.print("onboard");
     } else {
       reply = "Wrong password";
       denyAccess();
@@ -125,107 +112,134 @@ class SimpleCallbacks : public BLECharacteristicCallbacks {
   }
 };
 
-void powerOnEC200U() {
-  digitalWrite(GSM_PWR, HIGH);
-  delay(1000);
-  digitalWrite(GSM_PWR, LOW);
-}
-
-bool getResponse(String cmd, String expected, int timeout) {
-  Serial.println("Sending: " + cmd);
-  unsigned long t = millis();
-  gsm_response = "";
-  gsm.println(cmd);
-
-  while (millis() - t < timeout) {
-    while (gsm.available()) {
-      gsm_response += gsm.readStringUntil('\n');
-      gsm_response.trim();
-      Serial.println("Received: " + gsm_response);
-      if (gsm_response.indexOf(expected) != -1) return true;
+void handleSetBleCode() {
+  if (server.method() == HTTP_POST && server.hasArg("plain")) {
+    String body = server.arg("plain");
+    StaticJsonDocument<200> doc;
+    DeserializationError error = deserializeJson(doc, body);
+    if (!error && doc.containsKey("blecode")) {
+      bleCode = doc["blecode"].as<String>();
+      Serial.println("BLE Code Updated: " + bleCode);
+      server.send(200, "text/plain", "BLE code set");
+    } else {
+      server.send(400, "text/plain", "Invalid JSON");
     }
+  } else {
+    server.send(405, "text/plain", "Method Not Allowed");
   }
-  Serial.println("Timeout or unexpected response.");
-  return false;
 }
 
-bool initializeGSM() {
-  return getResponse("AT", "OK", 2000) &&
-         getResponse("ATE0", "OK", 2000) &&
-         getResponse("AT+CMGF=1", "OK", 2000) &&
-         getResponse("AT+CSCS=\"GSM\"", "OK", 2000) &&
-         getResponse("AT+CLIP=1", "OK", 2000) &&
-         getResponse("AT+CVHU=0", "OK", 2000) &&
-         getResponse("AT+CTZU=1", "OK", 2000) &&
-         getResponse("AT+CSQ", "OK", 2000) &&
-         getResponse("AT+CREG?", "OK", 2000) &&
-         getResponse("AT+CGREG?", "OK", 2000) &&
-         getResponse("AT+CMGD=1,4", "OK", 2000) &&
-         getResponse("AT+QURCCFG=\"urcport\",\"uart1\"", "OK", 2000);
+void handleLEDRequest() {
+  if (server.hasArg("state")) {
+    String state = server.arg("state");
+    if (state == "1") {
+      digitalWrite(accessPin, HIGH);
+    } else if (state == "0") {
+      digitalWrite(accessPin, LOW);
+    }
+    server.send(200, "text/plain", "State updated");
+  } else {
+    server.send(400, "text/plain", "Missing 'state' parameter");
+  }
 }
 
 void sendSMS(String number, String message) {
-  if (!getResponse("AT+CMGF=1", "OK", 2000)) return;
-  if (!getResponse("AT+CMGS=\"" + number + "\"", ">", 5000)) return;
-  gsm.print(message);
+  Serial.println("Sending SMS...");
+
+  gsm.println("AT");
   delay(1000);
-  gsm.write(26); // Ctrl+Z
-  delay(10000);
+  while (gsm.available()) {
+    Serial.write(gsm.read());
+  }
+
+  gsm.println("AT+CMGF=1");  // Text mode
+  delay(1000);
+  while (gsm.available()) {
+    Serial.write(gsm.read());
+  }
+
+  gsm.print("AT+CMGS=\"");
+  gsm.print(number);
+  gsm.println("\"");
+  delay(1000);
+  while (gsm.available()) {
+    Serial.write(gsm.read());
+  }
+
+  gsm.print(message);
+  delay(500);
+  gsm.write(26);  // Ctrl+Z to send
+  delay(5000);
+
+  while (gsm.available()) {
+    Serial.write(gsm.read());
+  }
+  Serial.println("SMS send attempt finished.");
 }
 
-float convertToDecimalDegrees(String coord, bool isLat) {
-  int degLen = isLat ? 2 : 3;
-  float deg = coord.substring(0, degLen).toFloat();
-  float min = coord.substring(degLen).toFloat();
-  return deg + (min / 60.0);
-}
-
-String getGPSLocation() {
-  for (int attempt = 0; attempt < 5; attempt++) {
-    gsm.println("AT+QGPSLOC=1");
-    unsigned long t = millis();
-    gsm_response = "";
-
-    while (millis() - t < 3000) {
-      if (gsm.available()) {
-        gsm_response += gsm.readStringUntil('\n');
-        gsm_response.trim();
-        if (gsm_response.startsWith("+QGPSLOC:")) {
-          gsm_response.replace("+QGPSLOC: ", "");
-          int idx = 0;
-          String parts[15];
-          while (gsm_response.length() > 0 && idx < 14) {
-            int comma = gsm_response.indexOf(',');
-            if (comma == -1) break;
-            parts[idx++] = gsm_response.substring(0, comma);
-            gsm_response = gsm_response.substring(comma + 1);
-          }
-          parts[idx] = gsm_response;
-
-          float lat = convertToDecimalDegrees(parts[1], true);
-          float lon = convertToDecimalDegrees(parts[3], false);
-          if (parts[2] == "S") lat = -lat;
-          if (parts[4] == "W") lon = -lon;
-
-          return "https://www.google.com/maps?q=" + String(lat, 6) + "," + String(lon, 6);
-        }
-      }
+void sendEmailAlert() {
+  // Disable watchdog timer for this operation
+  disableCore0WDT();
+  disableCore1WDT();
+  
+  SMTPData smtpData;
+  
+  // Set shorter timeouts
+  smtpData.setLogin(SMTP_HOST, SMTP_PORT, AUTHOR_EMAIL, AUTHOR_PASSWORD);
+  smtpData.setSender("Vehicle Security System", AUTHOR_EMAIL);
+  smtpData.setPriority("High");
+  smtpData.setSubject("Security Alert: Multiple Failed Access Attempts");
+  
+  String textMsg = "Security Alert Notification\n\n";
+  textMsg += "Alert Type: Multiple Failed Access Attempts\n";
+  textMsg += "Failed Attempts: " + String(failedAttempts) + "\n";
+  textMsg += "Timestamp: " + String(millis()) + "\n\n";
+  textMsg += "This is an automated security alert from your vehicle security system.\n";
+  textMsg += "Multiple failed access attempts have been detected.\n\n";
+  textMsg += "Please check your vehicle's security status.";
+  
+  smtpData.setMessage(textMsg, true);
+  smtpData.addRecipient(RECIPIENT_EMAIL);
+  
+  // Set debug mode
+  smtpData.setDebug(true);
+  
+  // Send email with timeout
+  unsigned long startTime = millis();
+  bool emailSent = false;
+  
+  while (!emailSent && (millis() - startTime < EMAIL_TIMEOUT)) {
+    if (MailClient.sendMail(smtpData)) {
+      Serial.println("Email sent successfully");
+      emailSent = true;
+    } else {
+      Serial.println("Error sending email");
+      Serial.println(MailClient.smtpErrorReason());
+      delay(1000);  // Wait before retrying
     }
   }
-  return "";
+  
+  if (!emailSent) {
+    Serial.println("Email sending timed out");
+  }
+  
+  smtpData.empty();
+  
+  // Re-enable watchdog timer
+  enableCore0WDT();
+  enableCore1WDT();
 }
 
 void handleLockoutAlert() {
   lcd.clear();
   lcd.setCursor(0, 0);
-  lcd.print("Lockout! SMS...");
-
-  String location = getGPSLocation();
-  String message = location.startsWith("https://www.google.com/maps?q=")
-                   ? "ALERT! Access denied 3 times.\nLocation: " + location
-                   : "ALERT! Access denied 3 times.\nLocation not found.";
-
-  sendSMS("+918105747528", message);
+  lcd.print("Lockout! Alert...");
+  
+  // Send email alert
+  sendEmailAlert();
+  
+  lcd.setCursor(0, 1);
+  lcd.print("Alert Sent!");
   delay(2000);
 }
 
@@ -237,9 +251,12 @@ void grantAccess() {
   lcd.setCursor(0, 1);
   lcd.print("via fingerprint");
   delay(3000);
-  digitalWrite(accessPin, LOW);
   lcd.clear();
-  ESP.restart();
+  lcd.setCursor(0, 0);
+  lcd.print("Welcome");
+  delay(100);
+  lcd.setCursor(0, 1);
+  lcd.print("onboard");
 }
 
 void checkFingerprint() {
@@ -253,7 +270,9 @@ void checkFingerprint() {
   } else {
     denyAccess();
   }
-  while (finger.getImage() != FINGERPRINT_NOFINGER) delay(10);
+  while (finger.getImage() != FINGERPRINT_NOFINGER) {
+    delay(10);
+  }
 }
 
 void showCountdown(unsigned long secondsRemaining) {
@@ -266,48 +285,122 @@ void showCountdown(unsigned long secondsRemaining) {
   lcd.print(" secs");
 }
 
+void handleDrowsinessLED() {
+  if (server.hasArg("state")) {
+    String state = server.arg("state");
+    if (state == "1") {
+      digitalWrite(drowsinessLedPin, HIGH);
+      lcd.clear();
+      lcd.setCursor(0, 0);
+      lcd.print("Drowsiness");
+      lcd.setCursor(0, 1);
+      lcd.print("Alert!");
+    } else if (state == "0") {
+      digitalWrite(drowsinessLedPin, LOW);
+      lcd.clear();
+      lcd.setCursor(0, 0);
+      lcd.print("System");
+      lcd.setCursor(0, 1);
+      lcd.print("Normal");
+    }
+    server.send(200, "text/plain", "Drowsiness LED state updated");
+  } else {
+    server.send(400, "text/plain", "Missing state parameter");
+  }
+}
+void handleVehicleControl() {
+  if (!server.hasArg("plain")) {
+    server.send(400, "application/json", "{\"error\":\"No data received\"}");
+    return;
+  }
+
+  String jsonData = server.arg("plain");
+  StaticJsonDocument<200> doc;
+  DeserializationError error = deserializeJson(doc, jsonData);
+
+  if (error) {
+    server.send(400, "application/json", "{\"error\":\"Invalid JSON\"}");
+    return;
+  }
+
+  int state = doc["state"];
+  digitalWrite(accessPin, state);
+  
+  // Update LCD display
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Vehicle Status:");
+  lcd.setCursor(0, 1);
+  lcd.print(state ? "ON" : "OFF");
+
+  // Send response
+  server.send(200, "application/json", "{\"status\":\"success\",\"message\":\"Vehicle " + String(state ? "turned on" : "turned off") + "\"}");
+}
+
+
 void setup() {
   pinMode(accessPin, OUTPUT);
   pinMode(GSM_PWR, OUTPUT);
+  pinMode(drowsinessLedPin, OUTPUT);
   digitalWrite(accessPin, LOW);
+  digitalWrite(drowsinessLedPin, LOW);
 
   Serial.begin(115200);
-  gsm.begin(115200, SERIAL_8N1, GSM_RX, GSM_TX);
   delay(1000);
-  powerOnEC200U();
+
+  gsm.begin(9600, SERIAL_8N1, GSM_RX, GSM_TX);
+
+  Serial.println("Powering on GSM module...");
+  digitalWrite(GSM_PWR, HIGH);
+  delay(1000);
+  digitalWrite(GSM_PWR, LOW);
   delay(10000);
 
-  gsm.println("AT+IPR=9600");
-  delay(3000);
-  gsm.updateBaudRate(9600);
-  delay(2000);
+  Serial.println("Checking GSM module...");
+  gsm.println("AT");
+  delay(1000);
+  while (gsm.available()) {
+    Serial.write(gsm.read());
+  }
+
+  Serial.println("Checking network registration...");
+  gsm.println("AT+CREG?");
+  delay(1000);
+  while (gsm.available()) {
+    Serial.write(gsm.read());
+  }
 
   lcd.init();
   lcd.backlight();
-  lcd.setCursor(0, 0); lcd.print("Project");
+  lcd.setCursor(0, 0);
+  lcd.print("Project");
   delay(500);
-  lcd.setCursor(7, 1); lcd.print("Veyron");
+  lcd.setCursor(7, 1);
+  lcd.print("Veyron");
   delay(1000);
 
   WiFi.begin(ssid, password);
-  Serial.print("Connecting to WiFi");
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("Connecting WiFi...");
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
-    Serial.print(".");
   }
-  Serial.println("✅ Connected to WiFi: " + WiFi.localIP().toString());
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("WiFi Connected");
+  delay(1000);
 
   server.on("/set_blecode", HTTP_POST, handleSetBleCode);
+  server.on("/vehicle", HTTP_POST, handleVehicleControl);
   server.on("/led", handleLEDRequest);
+  server.on("/drowsiness", HTTP_GET, handleDrowsinessLED);
   server.begin();
-  Serial.println("✅ HTTP server started");
-
-  if (initializeGSM()) Serial.println("✅ GSM Initialized");
-  if (getResponse("AT+QGPSEND", "OK", 2000) && getResponse("AT+QGPS=1", "OK", 5000)) Serial.println("✅ GPS Initialized");
 
   mySerial.begin(57600, SERIAL_8N1, 16, 17);
   finger.begin(57600);
   delay(1000);
+
   if (finger.verifyPassword()) {
     lcd.setCursor(0, 0);
     lcd.print("Place finger or");

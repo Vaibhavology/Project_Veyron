@@ -1,28 +1,58 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8" />
     <title>Project Veyron</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
-        * {
+        body, html {
+            min-height: 100vh;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
             margin: 0;
             padding: 0;
             box-sizing: border-box;
             font-family: 'Poppins', sans-serif;
+            background-color: #ffffff;
+            background-image: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
         }
 
-        body,
-        html {
-            height: 100%;
-            overflow-x: hidden;
-            scroll-behavior: smooth;
+        /* Styles for the animated background spans (Example - if you want a simple one) */
+        .background {
+            position: fixed;
+            width: 100vw;
+            height: 100vh;
+            top: 0;
+            left: 0;
+            z-index: 0;
+            overflow: hidden;
         }
 
-        /* Main container to improve layout */
+        .background span {
+            width: 20vmin;
+            height: 20vmin;
+            border-radius: 20vmin;
+            backface-visibility: hidden;
+            position: absolute;
+            animation: move 45s infinite alternate;
+            animation-timing-function: linear;
+            background: linear-gradient(135deg, #5ea9f5 0%, #c8e4ff 100%);
+            box-shadow: 0 4px 15px rgba(94, 169, 245, 0.4);
+            opacity: 0.8;
+        }
+
+        .background span:nth-child(1) { top: 5%; left: 10%; animation-duration: 50s; animation-delay: -2s; transform-origin: -1vw -1vh; box-shadow: -40vmin 0 5.2995290758vmin rgba(94, 169, 245, 0.4); opacity: 0.9; }
+        .background span:nth-child(2) { top: 15%; left: 80%; animation-duration: 52s; animation-delay: -5s; transform-origin: 22vw 20vh; box-shadow: 40vmin 0 5.0390901983vmin rgba(200, 228, 255, 0.4); opacity: 0.85; }
+        .background span:nth-child(3) { top: 70%; left: 5%; animation-duration: 48s; animation-delay: -10s; transform-origin: -1vw -10vh; box-shadow: 40vmin 0 5.9084839719vmin rgba(94, 169, 245, 0.4); opacity: 0.9; }
+        .background span:nth-child(4) { top: 50%; left: 90%; animation-duration: 46s; animation-delay: -15s; transform-origin: -2vw 10vh; box-shadow: -40vmin 0 5.1761019675vmin rgba(200, 228, 255, 0.4); opacity: 0.85; }
+        .background span:nth-child(5) { top: 85%; left: 50%; animation-duration: 54s; animation-delay: -20s; transform-origin: 15vw -1vh; box-shadow: 40vmin 0 5.7377500277vmin rgba(94, 169, 245, 0.4); opacity: 0.9; }
+
+        @keyframes move {
+            100% { transform: translate3d(0, 0, 1px) rotate(-360deg); }
+        }
+
+
         .page-container {
             width: 100%;
             max-width: 1400px;
@@ -30,21 +60,20 @@
             padding: 0 20px;
             position: relative;
             z-index: 1;
-            overflow-y: auto;
-            max-height: 100vh;
+            min-height: 100vh;
         }
 
         .intro {
             position: fixed;
             width: 100%;
             height: 100%;
-            background: white;
+            background: white; /* Changed for intro to stand out */
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             z-index: 9999;
-            animation: fadeOut 0.8s ease 2.2s forwards;
+            animation: fadeOutIntroScreen 0.8s ease 2.2s forwards;
         }
 
         .logo-container {
@@ -67,52 +96,46 @@
         }
 
         .intro-text-container {
-            width: 473px;
+            width: 473px; /* Will be overridden in media query */
             margin: 0 auto;
             overflow: hidden;
-            display: inline-flex;
-            animation: open 1.2s ease forwards;
+            display: inline-flex; /* Changed from flex to allow text centering */
+            justify-content: center; /* Center the text span */
+            animation: openIntroText 1.2s ease forwards;
         }
 
         .intro-text {
             font-size: 2em;
             font-weight: 600;
-            color: black;
+            color: black; /* Changed for intro */
             white-space: nowrap;
         }
 
-        @keyframes open {
-            from {
-                width: 0;
-            }
-
-            to {
-                width: 473px;
-            }
+        @keyframes openIntroText {
+            from { width: 0; }
+            to { width: 473px; } /* Default width */
         }
 
-        .wipe {
-            animation: wipe 0.8s ease forwards;
+        .wipe-animation {
+            animation: wipeText 0.8s ease forwards;
         }
 
-        @keyframes wipe {
-            to {
-                width: 0;
-            }
+        @keyframes wipeText {
+            to { width: 0; }
         }
 
-        @keyframes fadeOut {
+        @keyframes fadeOutIntroScreen {
             to {
                 opacity: 0;
                 visibility: hidden;
             }
         }
 
-        .fade-logo {
-            animation: fadeOutLogo 0.5s ease forwards;
+        .fade-logo-animation {
+            animation: fadeOutLogoEffect 0.5s ease forwards;
         }
 
-        @keyframes fadeOutLogo {
+        @keyframes fadeOutLogoEffect {
             to {
                 opacity: 0;
                 transform: scale(1.5);
@@ -121,83 +144,174 @@
 
         .main-content {
             opacity: 0;
-            display: none;
-            min-height: 100vh;
+            display: none; /* Initially hidden */
             color: white;
             text-align: center;
-            padding: 3rem 1rem;
-            animation: fadeIn 1s ease forwards;
+            padding: 3rem 1rem 3rem 1rem;
+            animation: fadeInContent 1s ease forwards;
             position: relative;
             z-index: 1;
-            overflow-y: auto;
         }
 
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
+        @keyframes fadeInContent {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
 
         .main-content h1 {
             font-size: 3em;
             margin-bottom: 1rem;
-            background: linear-gradient(45deg, #fff, #f0f0f0);
+            background: linear-gradient(45deg, #2c3e50, #3498db);
             -webkit-background-clip: text;
+            color: transparent;
             -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
         }
 
-        .main-content p {
+        .main-content > p {
             font-size: 1.2em;
             line-height: 1.6;
             margin-bottom: 2rem;
+            color: #2c3e50;
         }
 
         .features {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 2rem;
-            margin-top: 3rem;
-            margin-bottom: 3rem;
+            margin: 3rem 1rem;
+            padding: 0 1rem;
         }
 
-        /* Fix for feature cards layout */
-        .features>div {
+        .features > div { /* Direct div children of features (the cards) */
             width: 100%;
         }
 
         .feature-card {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.85);
             padding: 2rem;
             border-radius: 15px;
             backdrop-filter: blur(10px);
-            transition: transform 0.3s ease;
+            -webkit-backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
             height: 100%;
+            box-shadow: 0 8px 32px rgba(44, 62, 80, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin: 1rem;
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.9) 100%);
         }
 
         .feature-card:hover {
             transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(44, 62, 80, 0.12);
+            background: rgba(255, 255, 255, 0.95);
         }
 
-        /* BLE Code Form Styling */
+        .feature-card h3 {
+            color: #2c3e50;
+            margin-top: 0;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: #34495e;
+        }
+
+        .vehicle-content {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .vehicle-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .vehicle-info p {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            color: #2c3e50;
+        }
+
+        .vehicle-info strong {
+            color: #1a2a6c;
+            font-weight: 600;
+        }
+
+        .get-location-btn {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-top: 10px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .get-location-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(44, 62, 80, 0.2);
+        }
+
+        .location-display {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.9);
+            display: none;
+        }
+
+        .vehicle-image {
+            flex: 1;
+            max-width: 400px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .vehicle-image img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .vehicle-image img:hover {
+            transform: scale(1.02);
+        }
+
+        /* Flex Container for BLE Form and Detection Controls */
+        .controls-flex-container {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            margin: 2rem 0;
+            padding: 0 1rem;
+        }
+
         .ble-form-container {
-            max-width: 500px;
-            margin: 2rem auto;
-            background: rgba(255, 255, 255, 0.1);
+            flex: 1;
+            margin: 1rem;
+            background: rgba(255, 255, 255, 0.85);
             padding: 2rem;
             border-radius: 15px;
             backdrop-filter: blur(10px);
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(44, 62, 80, 0.08);
             transition: all 0.3s ease;
             position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.9) 100%);
         }
 
         .ble-form-container:hover {
             transform: translateY(-5px);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 15px 35px rgba(44, 62, 80, 0.15);
+            background: rgba(255, 255, 255, 0.95);
         }
 
         .ble-form {
@@ -207,31 +321,32 @@
         }
 
         .ble-form label {
+            color: #2c3e50;
             font-size: 1.2rem;
             margin-bottom: 0.8rem;
             font-weight: 500;
-            color: white;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
             align-self: flex-start;
         }
 
         .ble-form input {
+            background: rgba(255, 255, 255, 0.9);
+            color: #2c3e50;
+            border: 1px solid rgba(44, 62, 80, 0.1);
             width: 100%;
             padding: 12px 15px;
             margin-bottom: 1.5rem;
-            border: none;
             border-radius: 8px;
-            background: rgba(255, 255, 255, 0.2);
-            color: white;
             font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
             transition: all 0.3s ease;
-            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
         }
 
         .ble-form input:focus {
-            outline: none;
-            background: rgba(255, 255, 255, 0.3);
-            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3), inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15);
+            border-color: rgba(52, 152, 219, 0.3);
         }
 
         .ble-form input::placeholder {
@@ -239,24 +354,24 @@
         }
 
         .ble-form button {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
             padding: 12px 24px;
-            background: linear-gradient(45deg, #fdbb2d, #b21f1f);
             border: none;
             border-radius: 8px;
-            color: white;
             font-weight: 600;
             font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
             cursor: pointer;
             transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 4px 15px rgba(44, 62, 80, 0.2);
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
         .ble-form button:hover {
-            background: linear-gradient(45deg, #b21f1f, #fdbb2d);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(45deg, #3498db, #2c3e50);
+            box-shadow: 0 6px 20px rgba(44, 62, 80, 0.3);
         }
 
         .ble-form button:active {
@@ -264,42 +379,38 @@
             box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
         }
 
-        .message {
+        .message { /* General message styling for form feedback and detection_message */
             margin-top: 1.5rem;
             padding: 10px 15px;
             border-radius: 8px;
-            background: rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.1);
             backdrop-filter: blur(5px);
-            font-size: 1rem;
+            -webkit-backdrop-filter: blur(5px);
+            font-size: 0.95rem;
             font-weight: 500;
             text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
             animation: messageAppear 0.5s ease forwards;
+            width: 100%;
+            box-sizing: border-box;
+            color: #fff; /* Default color */
+            border: 1px solid rgba(255,255,255,0.15);
         }
+
 
         @keyframes messageAppear {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Loader Styles */
-        .form-loader {
+        .form-loader { /* For BLE form submission */
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.75);
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 15px;
+            border-radius: 15px; /* Match parent */
             z-index: 10;
             opacity: 0;
             visibility: hidden;
@@ -311,129 +422,295 @@
             visibility: visible;
         }
 
-        .spinner {
+        /* Spinner (used by BLE loader and status message) */
+        .spinner, .status-message.loading::after, .loader#detectionLoader {
             width: 40px;
             height: 40px;
             border: 4px solid rgba(255, 255, 255, 0.3);
             border-radius: 50%;
-            border-top-color: #fff;
-            animation: spin 1s ease-in-out infinite;
+            border-top-color: #fff; /* Highlight color for spinning part */
+            animation: spinAnimation 1s linear infinite; /* Renamed animation */
+        }
+        .status-message.loading::after, .loader#detectionLoader { /* Smaller spinners */
+             width: 20px;
+             height: 20px;
+             border-width: 3px;
         }
 
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
+
+        @keyframes spinAnimation {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Detection Column and its contents */
+        .detection-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: rgba(255, 255, 255, 0.85);
+            padding: 2rem;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(44, 62, 80, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin: 1rem;
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.9) 100%);
+        }
+        .detection-column:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(44, 62, 80, 0.15);
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .detection-controls {
+            margin: 0;
+            text-align: center;
+        }
+
+        .control-btn {
+            padding: 12px 24px;
+            font-size: 1.1em;
+            font-family: 'Poppins', sans-serif;
+            margin: 0 10px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        #startDetection {
+            background-color: #4CAF50; /* Green */
+            color: white;
+        }
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+         .control-btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+
+        .status-message {
+            margin: 1rem auto;
+            padding: 10px 15px; /* Adjusted padding */
+            border-radius: 8px; /* Consistent rounding */
+            font-size: 1em;
+            max-width: fit-content;
+            background: rgba(0,0,0,0.25);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .status-message.loading {
+            position: relative;
+            padding-right: 35px; /* Space for spinner */
+        }
+
+        .status-message.loading::after { /* Spinner for status message */
+            content: '';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            margin-top: -10px; /* Half of its height */
+            /* Uses shared spinner styles */
+        }
+
+        .loader#detectionLoader { /* Specific loader if used independently */
+            display: none; /* Hidden by default, shown by JS */
+            margin: 10px auto 0; /* Centered below button if shown as block */
+             /* Uses shared spinner styles */
+        }
+
+
+        .analysis-container {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 100%;
+            box-shadow: 0 4px 15px rgba(44, 62, 80, 0.05);
+            box-sizing: border-box;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            margin-top: 1rem;
+            background-image: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(255,255,255,0.9) 100%);
+        }
+
+        .analysis-container:hover {
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .analysis-container h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            text-align: center;
+            margin-top:0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(44, 62, 80, 0.15);
+        }
+
+        .analysis-content {
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 10px; /* For scrollbar */
+        }
+
+        #analysisTextOutput {
+            font-family: 'Poppins', sans-serif;
+            color: #34495e;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 8px;
+            text-align: left;
+            border: 1px solid rgba(44, 62, 80, 0.1);
+        }
+        #analysisTextOutput p { margin-bottom: 12px; }
+        #analysisTextOutput strong { font-weight: 600; color: #2c3e50; }
+        #analysisTextOutput ul { list-style-type: none; padding-left: 5px; margin-bottom: 15px; }
+        #analysisTextOutput li { margin-bottom: 8px; padding-left: 25px; position: relative; }
+        #analysisTextOutput li::before {
+            content: '•'; color: #3498db; font-weight: bold;
+            display: inline-block; position: absolute; left: 5px; top: 0px; font-size: 1.2em;
+        }
+        #analysisTextOutput h4 {
+            color: #2c3e50; font-size: 1.15rem; margin-top: 20px; margin-bottom: 10px;
+            font-weight: 500; border-bottom: 1px solid rgba(44, 62, 80, 0.15); padding-bottom: 5px;
+        }
+        #analysisTextOutput h4:first-child { margin-top: 0; }
+
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: rgba(44, 62, 80, 0.05); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(45deg, #2c3e50, #3498db); border-radius: 10px; border: 2px solid rgba(255, 255, 255, 0.8); }
+        ::-webkit-scrollbar-thumb:hover { background: linear-gradient(45deg, #3498db, #2c3e50); }
+
+        /* Responsive Adjustments */
+        @media (max-width: 992px) {
+            .controls-flex-container {
+                flex-direction: column;
+            }
+            .ble-form-container, .detection-column {
+                width: 100%;
+                max-width: 700px; /* Optional constraint when stacked */
+                margin-left: auto;
+                margin-right: auto;
             }
         }
 
-        /* Responsive Styles */
         @media (max-width: 768px) {
-            .page-container {
-                padding: 0 15px;
+            .page-container { padding: 0 15px; }
+            .main-content h1 { font-size: 2.5em; }
+            .features { grid-template-columns: 1fr; }
+
+            .intro-text-container { width: 90%; max-width: 400px; } /* Adjusted for smaller screens */
+            @keyframes openIntroText { /* Override for smaller screens */
+                from { width: 0; }
+                to { width: 90%; max-width:400px; }
+            }
+            .intro-text { font-size: 1.5em; }
+
+            .analysis-container { padding: 15px; }
+            .analysis-container h3 { font-size: 1.2rem; }
+            #analysisTextOutput { font-size: 0.9rem; padding: 10px 15px; }
+            .analysis-content { max-height: 300px; }
+
+            .vehicle-content {
+                flex-direction: column;
+                gap: 1rem;
             }
 
-            .main-content h1 {
-                font-size: 2.5em;
+            .vehicle-image {
+                max-width: 100%;
             }
 
-            .features {
-                grid-template-columns: 1fr;
-            }
-
-            .intro-text-container {
-                width: 90%;
-                max-width: 473px;
-            }
-
-            @keyframes open {
-                from {
-                    width: 0;
-                }
-
-                to {
-                    width: 90%;
-                }
-            }
-
-            .intro-text {
-                font-size: 1.5em;
+            .vehicle-info {
+                width: 100%;
             }
         }
 
         @media (max-width: 480px) {
-            .page-container {
-                padding: 0 10px;
-            }
-
-            .main-content h1 {
-                font-size: 2em;
-            }
-
-            .main-content p {
-                font-size: 1rem;
-            }
-
-            .ble-form-container {
-                padding: 1.5rem;
-            }
-
-            .ble-form label {
-                font-size: 1rem;
-            }
-
-            .ble-form button {
-                padding: 10px 20px;
-                font-size: 0.9rem;
-            }
+            .page-container { padding: 0 10px; }
+            .main-content h1 { font-size: 2em; }
+            .main-content > p { font-size: 1rem; } /* Target main intro p */
+            .ble-form-container, .detection-column { padding: 1.5rem; }
+            .ble-form label { font-size: 1rem; }
+            .ble-form button, .control-btn { padding: 10px 20px; font-size: 0.9rem; }
+            .control-btn { margin: 0 5px; }
+            .status-message { font-size: 0.9em; }
+            #analysisTextOutput { font-size: 0.85rem; }
+            #analysisTextOutput li { padding-left: 20px; }
+            #analysisTextOutput li::before { left: 0; }
         }
 
-        /* Vehicle image styling */
-        .vehicle-image img {
-            max-width: 100%;
-            height: auto;
+        /* Vehicle Control Styles */
+        .vehicle-control {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #vehicleToggle {
+            background: linear-gradient(45deg, #2c3e50, #3498db);
+            color: white;
+            padding: 12px 24px;
+            border: none;
             border-radius: 8px;
-            margin-bottom: 1rem;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
         }
 
-        .vehicle-info p {
-            margin-bottom: 0.5rem;
-            text-align: left;
+        #vehicleToggle:hover {
+            background: linear-gradient(45deg, #3498db, #2c3e50);
+            transform: translateY(-2px);
         }
 
-        /* Custom Scrollbar Styling */
-        ::-webkit-scrollbar {
-            width: 10px;
+        #vehicleToggle:active {
+            transform: translateY(0);
         }
 
-        ::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 10px;
+        #vehicleToggle.vehicle-on {
+            background: linear-gradient(45deg, #27ae60, #2ecc71);
         }
 
-        ::-webkit-scrollbar-thumb {
-            background: linear-gradient(45deg, #2de1fd, #000000);
-            border-radius: 10px;
-            border: 2px solid rgba(255, 255, 255, 0.1);
+        #vehicleToggle.vehicle-off {
+            background: linear-gradient(45deg, #c0392b, #e74c3c);
         }
 
-        ::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(45deg, #b21f1f, #fdbb2d);
+        .button-loader {
+            width: 20px;
+            height: 20px;
+        }
+
+        .button-loader .spinner {
+            width: 20px;
+            height: 20px;
+            border-width: 3px;
         }
     </style>
 </head>
-
 <body>
-
     <div class="background">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
+        <span></span><span></span><span></span><span></span><span></span>
     </div>
 
-    <div class="intro" id="intro">
+    <div class="intro" id="introScreen">
         <div class="logo-container" id="logoContainer">
             <img src="static/Screenshot 2025-05-11 114731.png" alt="Project Veyron Logo">
         </div>
@@ -445,378 +722,299 @@
     <div class="page-container">
         <div class="main-content" id="mainContent">
             <h1>Project Veyron</h1>
-            <p>Revolutionizing vehicle management and monitoring with cutting-edge technology</p>
+            <p>Revolutionizing vehicle management and monitoring with cutting-edge technology.</p>
 
             <div class="features">
                 {% if user_data %}
                 <div class="feature-card vehicle-details">
                     <h3>Vehicle Details</h3>
-                    {% if user_data.photo_filename %}
-                    <div class="vehicle-image">
-                        <img src="/static/vehicle_photos/{{ user_data.photo_filename }}"
-                            alt="{{ user_data.car_name }}">
+                    <div class="vehicle-content">
+                        <div class="vehicle-info">
+                            <p><strong>Vehicle ID:</strong> <span id="vehicle-id">{{ user_data.engine_number }}</span></p>
+                            <p><strong>Car Model:</strong> {{ user_data.car_name }}</p>
+                            <p><strong>Number Plate:</strong> {{ user_data.number_plate }}</p>
+                            <p><strong>Owner:</strong> {{ user_data.username }}</p>
+                            <button class="get-location-btn" onclick="getLocation()">Get Location</button>
+                            <div class="location-display" id="location-display"></div>
+                            <div class="vehicle-control">
+                                <button id="vehicleToggle" class="control-btn">
+                                    <span class="button-text">Turn On Vehicle</span>
+                                    <div class="button-loader" style="display: none;">
+                                        <div class="spinner"></div>
+                                    </div>
+                                </button>
+                                <div id="vehicleStatus" class="status-message" style="display: none;"></div>
+                            </div>
+                        </div>
+                        {% if user_data.photo_filename %}
+                        <div class="vehicle-image">
+                            <img src="/static/vehicle_photos/{{ user_data.photo_filename }}" alt="{{ user_data.car_name }}">
+                        </div>
+                        {% endif %}
                     </div>
-                    {% endif %}
-                    <div class="vehicle-info">
-                        <p><strong>Car Model:</strong> {{ user_data.car_name }}</p>
-                        <p><strong>Number Plate:</strong> {{ user_data.number_plate }}</p>
-                        <p><strong>Engine Number:</strong> {{ user_data.engine_number }}</p>
-                        <p><strong>Owner:</strong> {{ user_data.username }}</p>
-                    </div>
-                </div>
-                {% else %}
-                <div class="feature-card">
-                    <h3>Smart Diagnostics</h3>
-                    <p>Automatic issue detection and diagnostic reports to keep your vehicle in optimal condition.</p>
                 </div>
                 {% endif %}
-
-                <div class="feature-card">
-                    <h3>Secure Access</h3>
-                    <p>Advanced security features to ensure your vehicle data remains protected and private.</p>
-                </div>
             </div>
 
-            <div class="ble-form-container">
-                <div class="detection-controls">
-                    <button id="startDetection" class="control-btn">Start Drowsiness Detection</button>
-                    <div id="detectionLoader" class="loader" style="display: none;"></div>
-                    <div id="detectionStatus" class="status-message"></div>
+            <div class="controls-flex-container">
+                <div class="ble-form-container">
+                    <form class="ble-form" id="bleCodeForm">
+                        <label for="blecode">Enter BLE Code:</label>
+                        <input type="text" id="blecode" name="blecode" placeholder="Enter your BLE code" required>
+                        <button type="submit">Set Code</button>
+                        <div id="bleCodeLoader" class="form-loader">
+                            <div class="spinner"></div>
+                        </div>
+                        <div id="bleCodeMessage" class="message" style="display: none;"></div>
+                    </form>
+                </div>
+
+                <div class="detection-column">
+                    <div class="detection-controls">
+                        <button id="startDetection" class="control-btn">Start Drowsiness Detection</button>
+                        <div id="detectionStatus" class="status-message" style="display:none;"></div>
+                    </div>
                     <div id="analysisResults" class="analysis-container" style="display: none;">
                         <h3>Analysis Results</h3>
                         <div class="analysis-content">
-                            <pre id="analysisText"></pre>
+                            <div id="analysisTextOutput"></div>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <script>
-                    let detectionActive = false;
-                    let statusCheckInterval;
-
-                    // Add event listener to the start button
-                    document.getElementById('startDetection').addEventListener('click', function (e) {
-                        e.preventDefault();
-                        startDetection();
-                    });
-
-                    function startDetection() {
-                        fetch('/start_detection', {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                            }
-                        })
-                            .then(response => response.json())
-                            .then(data => {
-                                if (data.status === 'success') {
-                                    detectionActive = true;
-                                    document.getElementById('startDetection').style.display = 'none';
-                                    document.getElementById('detectionLoader').style.display = 'block';
-                                    document.getElementById('detectionStatus').textContent = 'Detection in progress... Press "q" to stop';
-                                    document.getElementById('detectionStatus').className = 'status-message loading';
-                                    document.getElementById('analysisResults').style.display = 'none';
-
-                                    // Start polling for detection status
-                                    statusCheckInterval = setInterval(checkDetectionStatus, 2000);
-                                } else {
-                                    document.getElementById('detectionStatus').textContent = data.message || 'Error starting detection';
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error:', error);
-                                document.getElementById('detectionStatus').textContent = 'Error starting detection';
-                            });
-                    }
-
-                    function checkDetectionStatus() {
-                        fetch('/check_detection_status')
-                            .then(response => response.json())
-                            .then(data => {
-                                if (data.status === 'complete') {
-                                    clearInterval(statusCheckInterval);
-                                    detectionActive = false;
-                                    document.getElementById('startDetection').style.display = 'inline-block';
-                                    document.getElementById('detectionLoader').style.display = 'none';
-                                    document.getElementById('detectionStatus').className = 'status-message';
-                                    document.getElementById('detectionStatus').textContent = 'Detection completed';
-
-                                    if (data.analysis) {
-                                        document.getElementById('analysisResults').style.display = 'block';
-                                        document.getElementById('analysisText').textContent = data.analysis;
-                                    } else {
-                                        document.getElementById('analysisResults').style.display = 'block';
-                                        document.getElementById('analysisText').textContent = "No analysis available."; //display no analysis
-                                    }
-                                }
-                            })
-                            .catch(error => {
-                                console.error('Error checking status:', error);
-                            });
-                    }
-                </script>
-
-                <style>
-                    .detection-controls {
-                        margin: 2rem auto;
-                        text-align: center;
-                    }
-
-                    .control-btn {
-                        padding: 12px 24px;
-                        font-size: 1.1em;
-                        margin: 0 10px;
-                        border-radius: 8px;
-                        border: none;
-                        cursor: pointer;
-                        transition: all 0.3s ease;
-                    }
-
-                    #startDetection {
-                        background-color: #4CAF50;
-                        color: white;
-                    }
-
-                    .control-btn:hover {
-                        transform: translateY(-2px);
-                        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-                    }
-
-                    .status-message {
-                        margin: 1rem auto;
-                        padding: 10px;
-                        border-radius: 5px;
-                        font-size: 1.1em;
-                    }
-
-                    #analysisResults {
-                        margin: 2rem auto;
-                        padding: 20px;
-                        background: rgba(255, 255, 255, 0.1);
-                        border-radius: 10px;
-                        backdrop-filter: blur(10px);
-                    }
-
-                    .status-message.loading {
-                        position: relative;
-                        padding-right: 30px;
-                    }
-
-                    .status-message.loading::after {
-                        content: '';
-                        position: absolute;
-                        right: 10px;
-                        top: 50%;
-                        width: 20px;
-                        height: 20px;
-                        margin-top: -10px;
-                        border: 2px solid #ffffff;
-                        border-top-color: transparent;
-                        border-radius: 50%;
-                        animation: spin 1s linear infinite;
-                    }
-
-                    @keyframes spin {
-                        to {
-                            transform: rotate(360deg);
-                        }
-                    }
-                </style>
-            </form>
-            {% if detection_message %}
-            <div class="message">{{ detection_message }}</div>
+            {% if detection_message %} <div class="message" style="margin-top: 2rem; max-width: 700px; margin-left:auto; margin-right:auto;">
+                {{ detection_message }}
+            </div>
             {% endif %}
         </div>
     </div>
 
     <script>
-        // Intro animation
-        const intro = document.getElementById('intro');
-        const mainContent = document.getElementById('mainContent');
-        const textContainer = document.getElementById('textContainer');
-        const logoContainer = document.getElementById('logoContainer');
+        const introScreen = document.getElementById('introScreen');
+        const mainPageContent = document.getElementById('mainContent');
+        const introTextContainer = document.getElementById('textContainer');
+        const pageLogoContainer = document.getElementById('logoContainer');
 
         setTimeout(() => {
-            textContainer.classList.add("wipe");
-            logoContainer.classList.add("fade-logo"); // Add fade-out animation to logo at the same time
-        }, 1800); // Start wipe and logo fade at the same time
+            introTextContainer.classList.add("wipe-animation");
+            pageLogoContainer.classList.add("fade-logo-animation");
+        }, 1800);
 
         setTimeout(() => {
-            intro.style.display = 'none';
-            mainContent.style.display = 'block';
-        }, 3000); // Show main content after intro fades
+            introScreen.style.display = 'none';
+            mainPageContent.style.display = 'block';
+            mainPageContent.style.opacity = '1'; // Ensure visible after animation
+        }, 2800); // Adjusted to ensure fadeOutIntroScreen completes
 
-        // BLE Code form submission with AJAX
+        // BLE Code form submission
         document.getElementById('bleCodeForm').addEventListener('submit', function (e) {
             e.preventDefault();
+            const loader = document.getElementById('bleCodeLoader');
+            const messageDiv = document.getElementById('bleCodeMessage');
+            const codeInput = document.getElementById('blecode').value;
 
-            const bleCodeLoader = document.getElementById('bleCodeLoader');
-            const bleCodeMessage = document.getElementById('bleCodeMessage');
-            const blecode = document.getElementById('blecode').value;
+            loader.classList.add('active');
+            messageDiv.style.display = 'none';
+            messageDiv.textContent = '';
 
-            // Show loader
-            bleCodeLoader.classList.add('active');
-            bleCodeMessage.style.display = 'none';
-
-            // Create form data
             const formData = new FormData();
-            formData.append('blecode', blecode);
+            formData.append('blecode', codeInput);
 
-            // Send AJAX request
-            fetch('/set_blecode', {
-                method: 'POST',
-                body: formData
+            fetch('/set_blecode', { method: 'POST', body: formData })
+            .then(response => response.json())
+            .then(data => {
+                loader.classList.remove('active');
+                messageDiv.textContent = data.message;
+                if (data.status === 'success') {
+                    messageDiv.style.color = '#4CAF50'; // Green
+                    messageDiv.style.background = 'rgba(76, 175, 80, 0.15)';
+                    messageDiv.style.borderColor = 'rgba(76, 175, 80, 0.4)';
+                    // document.getElementById('blecode').value = ''; // Optional: clear on success
+                } else {
+                    messageDiv.style.color = '#f44336'; // Red
+                    messageDiv.style.background = 'rgba(244, 67, 54, 0.15)';
+                    messageDiv.style.borderColor = 'rgba(244, 67, 54, 0.4)';
+                }
+                messageDiv.style.display = 'block';
             })
+            .catch(error => {
+                loader.classList.remove('active');
+                messageDiv.textContent = '❌ An error occurred. Please try again.';
+                messageDiv.style.color = '#f44336';
+                messageDiv.style.background = 'rgba(244, 67, 54, 0.15)';
+                messageDiv.style.borderColor = 'rgba(244, 67, 54, 0.4)';
+                messageDiv.style.display = 'block';
+                console.error('Error:', error);
+            });
+        });
+
+        // Drowsiness Detection
+        let isDetectionActive = false;
+        let statusCheckIntervalId;
+        const startBtn = document.getElementById('startDetection');
+        const statusDiv = document.getElementById('detectionStatus');
+        const resultsDiv = document.getElementById('analysisResults');
+        const outputDiv = document.getElementById('analysisTextOutput');
+
+        startBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (isDetectionActive) return; // Prevent multiple starts
+            startDetectionProcess();
+        });
+
+        function startDetectionProcess() {
+            isDetectionActive = true;
+            startBtn.disabled = true;
+            startBtn.textContent = 'Processing...';
+            statusDiv.textContent = 'Initializing detection...';
+            statusDiv.className = 'status-message loading';
+            statusDiv.style.display = 'block';
+            resultsDiv.style.display = 'none';
+            outputDiv.innerHTML = '';
+
+            fetch('/start_detection', { method: 'POST' })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    statusDiv.textContent = 'Detection in progress... (Press "q" in OpenCV window to stop)';
+                    statusDiv.className = 'status-message loading';
+                    startBtn.style.display = 'none';
+                    clearInterval(statusCheckIntervalId);
+                    statusCheckIntervalId = setInterval(checkDetectionStatus, 2500);
+                } else {
+                    resetDetectionUI(data.message || 'Error starting detection');
+                }
+            })
+            .catch(error => {
+                console.error('Error starting detection:', error);
+                resetDetectionUI('Error starting detection. Check console.');
+            });
+        }
+
+        function checkDetectionStatus() {
+            fetch('/check_detection_status')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'running') {
+                    if (data.message && statusDiv.textContent !== data.message) {
+                        statusDiv.textContent = data.message + ' (Press "q" in OpenCV window to stop)';
+                    }
+                    statusDiv.className = 'status-message loading';
+                } else if (data.status === 'complete') {
+                    clearInterval(statusCheckIntervalId);
+                    statusDiv.textContent = data.message || 'Detection completed.';
+                    statusDiv.className = 'status-message';
+                    if (data.analysis) {
+                        outputDiv.innerHTML = data.analysis;
+                        resultsDiv.style.display = 'block';
+                    }
+                    resetDetectionUI(data.message || 'Detection completed.', false);
+                } else {
+                    clearInterval(statusCheckIntervalId);
+                    resetDetectionUI(data.message || 'Detection is not active or an error occurred.');
+                    outputDiv.innerHTML = "";
+                    resultsDiv.style.display = 'none';
+                }
+            })
+            .catch(error => {
+                console.error('Error checking status:', error);
+            });
+        }
+
+        function resetDetectionUI(message, isError = true) {
+            isDetectionActive = false;
+            startBtn.disabled = false;
+            startBtn.style.display = 'inline-block';
+            startBtn.textContent = 'Start Drowsiness Detection';
+
+            if (message) {
+                statusDiv.textContent = message;
+                statusDiv.className = isError ? 'status-message error' : 'status-message success';
+                statusDiv.style.display = 'block';
+            } else {
+                statusDiv.style.display = 'none';
+            }
+        }
+
+        // Vehicle Control
+        let isVehicleOn = false;
+        const vehicleToggle = document.getElementById('vehicleToggle');
+        const vehicleStatus = document.getElementById('vehicleStatus');
+        const buttonText = vehicleToggle.querySelector('.button-text');
+        const buttonLoader = vehicleToggle.querySelector('.button-loader');
+
+        vehicleToggle.addEventListener('click', function() {
+            if (buttonLoader.style.display === 'block') return; // Prevent multiple clicks while processing
+            
+            buttonLoader.style.display = 'block';
+            buttonText.style.display = 'none';
+            vehicleStatus.style.display = 'none';
+            
+            const newState = !isVehicleOn;
+            const endpoint = newState ? '/vehicle_on' : '/vehicle_off';
+            
+            fetch(endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    isVehicleOn = newState;
+                    vehicleToggle.className = `control-btn vehicle-${newState ? 'on' : 'off'}`;
+                    buttonText.textContent = newState ? 'Turn Off Vehicle' : 'Turn On Vehicle';
+                    vehicleStatus.textContent = data.message;
+                    vehicleStatus.className = 'status-message success';
+                } else {
+                    vehicleStatus.textContent = data.message || 'Error controlling vehicle';
+                    vehicleStatus.className = 'status-message error';
+                }
+                vehicleStatus.style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                vehicleStatus.textContent = 'Error controlling vehicle. Please try again.';
+                vehicleStatus.className = 'status-message error';
+                vehicleStatus.style.display = 'block';
+            })
+            .finally(() => {
+                buttonLoader.style.display = 'none';
+                buttonText.style.display = 'block';
+            });
+        });
+
+        function getLocation() {
+            const vehicleId = document.getElementById('vehicle-id').textContent;
+            const locationDisplay = document.getElementById('location-display');
+            
+            console.log('Fetching location for vehicle:', vehicleId);
+            
+            fetch(`/get_location/${vehicleId}`)
                 .then(response => response.json())
                 .then(data => {
-                    // Hide loader
-                    bleCodeLoader.classList.remove('active');
-
-                    // Show message
-                    bleCodeMessage.textContent = data.message;
-                    bleCodeMessage.style.display = 'block';
-
-                    // Clear input field
-                    document.getElementById('blecode').value = '';
+                    console.log('Location response:', data);
+                    if (data.status === 'success' && data.location) {
+                        locationDisplay.innerHTML = `
+                            <a href="${data.location}" target="_blank" class="location-link">
+                                View Location on Google Maps
+                            </a>
+                        `;
+                        locationDisplay.style.display = 'block';
+                    } else {
+                        console.error('Location not available:', data.message);
+                        locationDisplay.innerHTML = `<p class="error-message">${data.message || 'Location not available'}</p>`;
+                        locationDisplay.style.display = 'block';
+                    }
                 })
                 .catch(error => {
-                    // Hide loader
-                    bleCodeLoader.classList.remove('active');
-
-                    // Show error message
-                    bleCodeMessage.textContent = '❌ An error occurred. Please try again.';
-                    bleCodeMessage.style.display = 'block';
-                    console.error('Error:', error);
+                    console.error('Error fetching location:', error);
+                    locationDisplay.innerHTML = '<p class="error-message">Error fetching location</p>';
+                    locationDisplay.style.display = 'block';
                 });
-        });
-    </script>
-
-</body>
-
-</html>
-
-/* Analysis Results Styling */
-.analysis-container {
-    background: rgba(0, 0, 0, 0.7);
-    border-radius: 15px;
-    padding: 20px;
-    margin-top: 20px;
-    max-width: 100%;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-.analysis-container h3 {
-    color: #2de1fd;
-    margin-bottom: 15px;
-    font-size: 1.5rem;
-    text-align: center;
-}
-
-.analysis-content {
-    max-height: 400px;
-    overflow-y: auto;
-    padding-right: 10px;
-}
-
-#analysisText {
-    font-family: 'Courier New', monospace;
-    color: #ffffff;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-    font-size: 0.9rem;
-    line-height: 1.5;
-    margin: 0;
-    padding: 10px;
-    background: rgba(0, 0, 0, 0.3);
-    border-radius: 8px;
-    max-width: 100%;
-    overflow-x: auto;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .analysis-container {
-        padding: 15px;
-        margin-top: 15px;
-    }
-
-    .analysis-container h3 {
-        font-size: 1.2rem;
-    }
-
-    #analysisText {
-        font-size: 0.8rem;
-        padding: 8px;
-    }
-
-    .analysis-content {
-        max-height: 300px;
-    }
-}
-</style>
-<style></style>
-<div class="detection-controls">
-    margin: 2rem auto;
-    text-align: center;
-    }
-
-    .control-btn {
-        padding: 12px 24px;
-        font-size: 1.1em;
-        margin: 0 10px;
-        border-radius: 8px;
-        border: none;
-        cursor: pointer;
-        transition: all 0.3s ease;
-    }
-
-    #startDetection {
-        background-color: #4CAF50;
-        color: white;
-    }
-
-    .control-btn:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    }
-
-    .status-message {
-        margin: 1rem auto;
-        padding: 10px;
-        border-radius: 5px;
-        font-size: 1.1em;
-    }
-
-    #analysisResults {
-        margin: 2rem auto;
-        padding: 20px;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 10px;
-        backdrop-filter: blur(10px);
-    }
-
-    .status-message.loading {
-        position: relative;
-        padding-right: 30px;
-    }
-
-    .status-message.loading::after {
-        content: '';
-        position: absolute;
-        right: 10px;
-        top: 50%;
-        width: 20px;
-        height: 20px;
-        margin-top: -10px;
-        border: 2px solid #ffffff;
-        border-top-color: transparent;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-        to {
-            transform: rotate(360deg);
         }
-    }
-</style>
+    </script>
+</body>
+</html>
